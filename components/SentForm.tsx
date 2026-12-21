@@ -8,7 +8,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 // The fields carry no name attributes (the pages are generated from the static UI), so each one
 // is labelled by its aria-label, placeholder or id instead.
 const INBOX = "authorpalemacook@gmail.com";
-const TIMEOUT_MS = 20000;
+const TIMEOUT_MS = 45000; // FormSubmit can be slow; give it time before showing an error
 
 export function SentForm({ className, children }: { className: string; children: ReactNode }) {
   const [state, setState] = useState<"idle" | "busy" | "sent" | "error">("idle");
