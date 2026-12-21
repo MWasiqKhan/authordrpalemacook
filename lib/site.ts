@@ -4,7 +4,7 @@ export const site = {
   description:
     "Dr. Palema Cook is an author, writer and inspirational speaker. Author of As a Man Thinketh, Book One of the Think Big and Live Abundantly series.",
   // Change to the live domain before deploying
-  url: "https://www.drpalemacook.com",
+  url: "https://www.drpalema.com",
   logo: "/images/logo-full.png",
 };
 
