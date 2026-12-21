@@ -59,10 +59,10 @@ export default function ContactPage() {
             <p>Share a few details below and Dr. Cook&rsquo;s team will reply as soon as possible.</p>
             <img className="contact__logo" src="/images/logo-full.png" alt="Dr. Palema Cook - Think Big &amp; Live Abundantly" width="1200" height="834" loading="lazy" />
             <div className="contact__social">
-              <a href="#" aria-label="Facebook"><svg><use href="#i-fb" /></svg></a>
-              <a href="#" aria-label="Instagram"><svg><use href="#i-ig" /></svg></a>
-              <a href="#" aria-label="YouTube"><svg><use href="#i-yt" /></svg></a>
-              <a href="#" aria-label="Pinterest"><svg><use href="#i-pin" /></svg></a>
+              <a href="https://www.facebook.com/Dr.palemacook/" target="_blank" rel="noopener" aria-label="Facebook"><svg><use href="#i-fb" /></svg></a>
+              <a href="https://www.instagram.com/drpalemacook/" target="_blank" rel="noopener" aria-label="Instagram"><svg><use href="#i-ig" /></svg></a>
+              <a href="https://www.youtube.com/@DrPalemaCook" target="_blank" rel="noopener" aria-label="YouTube"><svg><use href="#i-yt" /></svg></a>
+              <a href="https://www.tiktok.com/@drpalemacook" target="_blank" rel="noopener" aria-label="TikTok"><svg><use href="#i-tt" /></svg></a>
             </div>
           </div>
           <SentForm className="contact__form rv">

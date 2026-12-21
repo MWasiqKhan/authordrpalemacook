@@ -30,10 +30,10 @@ export function SiteFooter() {
           <p>Book news, events and inspiring insights.</p>
           <Link href="/contact" className="pill pill--gold pill--sm">Contact Dr. Cook <svg><use href="#i-arrow" /></svg></Link>
           <div className="ftr__social">
-            <a href="#" aria-label="Facebook"><svg><use href="#i-fb" /></svg></a>
-            <a href="#" aria-label="Instagram"><svg><use href="#i-ig" /></svg></a>
-            <a href="#" aria-label="YouTube"><svg><use href="#i-yt" /></svg></a>
-            <a href="#" aria-label="Pinterest"><svg><use href="#i-pin" /></svg></a>
+            <a href="https://www.facebook.com/Dr.palemacook/" target="_blank" rel="noopener" aria-label="Facebook"><svg><use href="#i-fb" /></svg></a>
+            <a href="https://www.instagram.com/drpalemacook/" target="_blank" rel="noopener" aria-label="Instagram"><svg><use href="#i-ig" /></svg></a>
+            <a href="https://www.youtube.com/@DrPalemaCook" target="_blank" rel="noopener" aria-label="YouTube"><svg><use href="#i-yt" /></svg></a>
+            <a href="https://www.tiktok.com/@drpalemacook" target="_blank" rel="noopener" aria-label="TikTok"><svg><use href="#i-tt" /></svg></a>
           </div>
         </div>
       </div>
