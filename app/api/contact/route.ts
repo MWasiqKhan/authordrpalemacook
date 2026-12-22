@@ -1,37 +1,15 @@
-// Emails contact and newsletter form entries to the author.
-// 1. Resend (RESEND_API_KEY in Vercel env, sender domain drpalema.com verified in Resend).
-// 2. Falls back to FormSubmit when Resend is not set up or fails.
-// Every entry is also written to the function log first, so nothing is lost if both are down.
+import nodemailer from "nodemailer";
+
+// Emails contact and newsletter form entries to the author straight from this server over SMTP,
+// using the site's own mailbox. No form service in between.
+// Vercel env: SMTP_HOST, SMTP_PORT (465 or 587), SMTP_USER, SMTP_PASS,
+// optional CONTACT_TO (defaults to the author's Gmail).
+// Every entry is also written to the function log first, so nothing is lost if sending fails.
 type Field = { label: string; value: string };
 
 const INBOX = process.env.CONTACT_TO || "authorpalemacook@gmail.com";
-const FROM = process.env.CONTACT_FROM || "Dr. Palema Cook Website <website@drpalema.com>";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-
-async function viaResend(key: string, mail: { subject: string; text: string; html: string; replyTo?: string }) {
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: FROM, to: [INBOX], subject: mail.subject, text: mail.text, html: mail.html, reply_to: mail.replyTo }),
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text().catch(() => "")}`);
-}
-
-async function viaFormSubmit(fields: Field[], subject: string, replyTo?: string, page?: string) {
-  const data: Record<string, string> = Object.fromEntries(fields.map((f) => [f.label, f.value]));
-  Object.assign(data, { _subject: subject, _template: "table", _captcha: "false", Page: page || "" });
-  if (replyTo) data._replyto = replyTo;
-  const res = await fetch(`https://formsubmit.co/ajax/${INBOX}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify(data),
-    signal: AbortSignal.timeout(25000),
-  });
-  const out = await res.json().catch(() => ({}));
-  if (!res.ok || String(out.success) !== "true") throw new Error(`FormSubmit ${res.status}: ${out.message || ""}`);
-}
 
 export async function POST(request: Request) {
   let body: { page?: unknown; newsletter?: unknown; fields?: unknown };
@@ -62,20 +40,32 @@ export async function POST(request: Request) {
 
   console.log("[contact] entry", JSON.stringify({ subject, page, fields }));
 
-  const key = process.env.RESEND_API_KEY;
-  if (key) {
-    try {
-      await viaResend(key, { subject, text, html, replyTo: email });
-      return Response.json({ ok: true, via: "resend" });
-    } catch (err) {
-      console.error("[contact] Resend failed", err);
-    }
+  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
+  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) {
+    console.error("[contact] SMTP is not set up");
+    return Response.json({ ok: false }, { status: 500 });
   }
+  const port = Number(SMTP_PORT) || 465;
+  const transport = nodemailer.createTransport({
+    host: SMTP_HOST,
+    port,
+    secure: port === 465,
+    auth: { user: SMTP_USER, pass: SMTP_PASS },
+    connectionTimeout: 15000,
+    socketTimeout: 20000,
+  });
   try {
-    await viaFormSubmit(fields, subject, email, page);
-    return Response.json({ ok: true, via: "formsubmit" });
+    await transport.sendMail({
+      from: `"Dr. Palema Cook Website" <${SMTP_USER}>`,
+      to: INBOX,
+      replyTo: email,
+      subject,
+      text,
+      html,
+    });
   } catch (err) {
-    console.error("[contact] FormSubmit failed", err);
+    console.error("[contact] send failed", err);
+    return Response.json({ ok: false }, { status: 502 });
   }
-  return Response.json({ ok: false }, { status: 502 });
+  return Response.json({ ok: true });
 }

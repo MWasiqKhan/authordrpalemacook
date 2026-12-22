@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 
-// Posts the form to /api/contact, which emails it to the author (Resend, with FormSubmit as backup).
+// Posts the form to /api/contact, which emails it to the author over SMTP from this server.
 // Success is shown only when the server says the message went out.
 // The fields carry no name attributes (the pages are generated from the static UI), so each one
 // is labelled by its aria-label, placeholder or id instead.
