@@ -163,11 +163,13 @@ const messagePath = (fd: FormData) => {
 export async function markMessage(fd: FormData) {
   await requireAdmin();
   await setMessageRead(messagePath(fd), fd.get("read") === "1");
+  revalidatePath("/admin", "layout"); // unread count in the sidebar
   redirect(`/admin/messages${str(fd, "back", 100)}`);
 }
 
 export async function deleteMessage(fd: FormData) {
   await requireAdmin();
   await deleteBlob(messagePath(fd));
+  revalidatePath("/admin", "layout");
   redirect(`/admin/messages${str(fd, "back", 100)}`);
 }

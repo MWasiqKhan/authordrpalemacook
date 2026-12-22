@@ -5,11 +5,11 @@ export async function GET(_: Request, { params }: { params: Promise<{ path: stri
   const { path } = await params;
   const pathname = `media/${path.join("/")}`;
   if (!/^media\/[\w.-]+$/.test(pathname)) return new Response("Not found", { status: 404 });
-  const res = await readMedia(pathname).catch(() => null);
-  if (!res || res.statusCode !== 200) return new Response("Not found", { status: 404 });
-  return new Response(res.stream, {
+  const file = await readMedia(pathname).catch(() => null);
+  if (!file) return new Response("Not found", { status: 404 });
+  return new Response(file.body, {
     headers: {
-      "Content-Type": res.blob.contentType || "application/octet-stream",
+      "Content-Type": file.type,
       // file names carry a random suffix, so a file never changes
       "Cache-Control": "public, max-age=31536000, immutable",
     },
