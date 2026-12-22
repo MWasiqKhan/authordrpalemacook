@@ -2,13 +2,12 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 
-// Sends the form through FormSubmit (no account or keys), which emails it to the author.
-// FormSubmit holds messages until the inbox owner clicks the one-time "Activate Form" email,
-// so success is shown only when FormSubmit says it accepted the message.
+// Posts the form to /api/contact, which emails it to the author (Resend, with FormSubmit as backup).
+// Success is shown only when the server says the message went out.
 // The fields carry no name attributes (the pages are generated from the static UI), so each one
 // is labelled by its aria-label, placeholder or id instead.
 const INBOX = "authorpalemacook@gmail.com";
-const TIMEOUT_MS = 45000; // FormSubmit can be slow; give it time before showing an error
+const TIMEOUT_MS = 45000;
 
 export function SentForm({ className, children }: { className: string; children: ReactNode }) {
   const [state, setState] = useState<"idle" | "busy" | "sent" | "error">("idle");
@@ -18,39 +17,25 @@ export function SentForm({ className, children }: { className: string; children:
     const form = e.currentTarget;
     const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
     const newsletter = className.includes("news");
-    const data: Record<string, string> = {};
-    let email = "", name = "";
+    const fields: { label: string; value: string }[] = [];
     form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea").forEach((el) => {
       const label = el.getAttribute("aria-label") || el.getAttribute("placeholder") || el.id || "Field";
-      data[label] = el.value;
-      if (el.type === "email") email = el.value;
-      else if (/name/i.test(label)) name = el.value;
+      fields.push({ label, value: el.value });
     });
-    data._subject = newsletter
-      ? `New newsletter subscriber: ${email}`
-      : `New website message from ${name || email}`;
-    data._template = "table";
-    data._replyto = email;
-    data._captcha = "false";
-    data.Page = location.origin + location.pathname;
 
     setState("busy");
     if (button) button.disabled = true;
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
     try {
-      const res = await fetch(`https://formsubmit.co/ajax/${INBOX}`, {
+      const res = await fetch("/api/contact", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(data),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fields, newsletter, page: location.origin + location.pathname }),
         signal: ctrl.signal,
       });
       const out = await res.json().catch(() => ({}));
-      // FormSubmit answers 200 even when it did not deliver; it says so in "success".
-      if (!res.ok || String(out.success) !== "true") {
-        console.warn("FormSubmit did not accept the message:", res.status, out.message || out);
-        throw new Error("not accepted");
-      }
+      if (!res.ok || out.ok !== true) throw new Error("not sent");
       form.reset();
       setState("sent");
     } catch {
