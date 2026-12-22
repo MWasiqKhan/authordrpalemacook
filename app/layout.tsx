@@ -1,9 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, EB_Garamond, Great_Vibes, Libre_Caslon_Text } from "next/font/google";
-import { Effects } from "@/components/Effects";
-import { SiteFooter } from "@/components/SiteFooter";
-import { SiteHeader } from "@/components/SiteHeader";
-import { Sprite } from "@/components/Sprite";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -36,13 +32,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${caslon.variable} ${garamond.variable} ${vibes.variable} ${cormorant.variable}`}>
-      <body>
-        <Sprite />
-        <SiteHeader />
-        <main>{children}</main>
-        <SiteFooter />
-        <Effects />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

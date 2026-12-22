@@ -24,3 +24,18 @@ Hand-written files: `app/layout.tsx` (fonts, metadata), `components/SiteHeader.t
 - Set the live domain in `lib/site.ts` (`url`) — used by metadata, sitemap and robots.
 - Newsletter/contact forms only show a thank-you message; connect them to an email service.
 - Testimonials (Sarah M., James R., Angela T.) are placeholders.
+
+## Author admin (/admin)
+
+One fixed login, no database. Blog posts, announcements, form messages and uploaded images live in Vercel Blob.
+
+Vercel → Settings → Environment Variables:
+
+| Variable | Value |
+| --- | --- |
+| `ADMIN_EMAIL` | the admin login email |
+| `ADMIN_PASSWORD` | the admin password |
+| `ADMIN_SECRET` | optional; any long random text (changing it signs everyone out) |
+| `BLOB_READ_WRITE_TOKEN` | added automatically when a Blob store is connected (Storage → Create → Blob, private) |
+
+Redeploy after changing these. Contact and newsletter forms save to /admin/messages.

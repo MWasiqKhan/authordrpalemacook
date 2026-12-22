@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/lib/site";
+import { publicPosts } from "@/lib/store";
 
 const routes = [
   "/",
@@ -12,6 +13,10 @@ const routes = [
   "/blog/true-wealth-begins-within",
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return routes.map((r) => ({ url: new URL(r, site.url).toString(), lastModified: new Date() }));
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const posts = await publicPosts().catch(() => []);
+  return [
+    ...routes.map((r) => ({ url: new URL(r, site.url).toString(), lastModified: new Date() })),
+    ...posts.map((p) => ({ url: new URL(`/blog/${p.slug}`, site.url).toString(), lastModified: new Date(p.date) })),
+  ];
 }

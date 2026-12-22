@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SentForm } from "@/components/SentForm";
 import { d } from "@/lib/delay";
+import { Announcements, BlogGrid } from "@/components/CmsBlocks";
 
 export const metadata: Metadata = {
   title: { absolute: "Dr. Palema Cook | Author, Writer & Inspirational Speaker" },
@@ -66,6 +67,8 @@ export default function HomePage() {
           <svg viewBox="0 0 220 30" aria-hidden="true"><path d="M4 24C60 10 140 4 216 8" fill="none" stroke="url(#gold-line)" strokeWidth="3" strokeLinecap="round" /></svg>
         </p>
       </section>
+
+      <Announcements />
 
       {/* ============ ABOUT THE AUTHOR ============ */}
       <section className="about" id="about">
@@ -191,7 +194,7 @@ export default function HomePage() {
           <h2 className="h2"><i></i>From the Blog<i></i></h2>
           <p className="h2c__sub">Thoughts on mindset, growth and abundance.</p>
         </div>
-        <div className="blog__grid">
+        <BlogGrid>
           <Link href="/blog/your-mind-is-an-acre-of-land" className="post rv">
             <span className="post__img post__img--1"><img className="post__leaf" src="/images/leaf-gold-a.png" alt="" width="700" height="470" /></span>
             <span className="post__tag">Mindset</span>
@@ -213,7 +216,7 @@ export default function HomePage() {
             <p>A fuller picture of abundance: purpose, peace and the people around you.</p>
             <span className="post__more">Read Article <svg><use href="#i-arrow" /></svg></span>
           </Link>
-        </div>
+        </BlogGrid>
         <div className="blog__all rv"><Link href="/blog" className="pill pill--line">View All Articles <svg><use href="#i-arrow" /></svg></Link></div>
       </section>
 

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SentForm } from "@/components/SentForm";
 import { d } from "@/lib/delay";
+import { LatestPosts } from "@/components/CmsBlocks";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -31,6 +32,7 @@ export default function BlogPage() {
 
       {/* ============ POSTS ============ */}
       <section className="blog blog--page">
+        <LatestPosts />
         <div className="blog__lead">
           <Link href="/blog/your-mind-is-an-acre-of-land" className="post post--feature rv">
             <span className="post__img post__img--1"><img className="post__leaf" src="/images/leaf-gold-a.png" alt="" width="700" height="470" /></span>
